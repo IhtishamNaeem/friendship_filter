@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Friendship Filter Audit Tool</title>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Oswald:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2c3e50; /* Deep Navy */
+            --accent: #3498db; /* Professional Blue */
+            --success: #27ae60; /* Green */
+            --danger: #c0392b; /* Red */
+            --warning: #f39c12; /* Orange */
+            --bg-paper: #ffffff;
+            --text-main: #333333;
+            --border-color: #ecf0f1;
+        }
+
+        body {
+            font-family: 'Hind Siliguri', sans-serif;
+            background-color: #555;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .page {
+            width: 210mm; /* A4 width */
+            min-height: 297mm; /* A4 height */
+            padding: 20mm;
+            margin: 0 auto 20px auto;
+            background-color: var(--bg-paper);
+            box-shadow: 0 0 15px rgba(0,0,0,0.2);
+            position: relative;
+            box-sizing: border-box;
+            page-break-after: always;
+        }
+
+        .page:last-child {
+            page-break-after: auto;
+        }
+
+        /* Typography */
+        h1 {
+            font-family: 'Oswald', sans-serif;
+            font-size: 2.5em;
+            color: var(--primary);
+            text-transform: uppercase;
+            margin: 0;
+            line-height: 1.1;
+        }
+
+        h2 {
+            font-size: 1.5em;
+            color: var(--primary);
+            border-bottom: 2px solid var(--accent);
+            padding-bottom: 5px;
+            margin-top: 30px;
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            color: var(--text-main);
+            margin-bottom: 10px;
+        }
+
+        /* Page 1: Intro */
+        .intro-container {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            height: 100%;
+            text-align: center;
+        }
+
+        .quote-box {
+            border: 2px solid var(--primary);
+            padding: 30px;
+            margin: 40px 0;
+            font-size: 1.4em;
+            font-weight: 500;
+            color: var(--primary);
+            background: #f8f9fa;
+            position: relative;
+        }
+
+        .quote-box::before {
+            content: '❝';
+            font-size: 4em;
+            position: absolute;
+            top: -30px;
+            left: 20px;
+            color: var(--accent);
+            background: var(--bg-paper);
+            padding: 0 10px;
+        }
+
+        /* Page 2: Scorecard Table */
+        .rating-guide {
+            background: #ecf0f1;
+            padding: 10px;
+            text-align: center;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9em;
+        }
+
+        th {
+            background-color: var(--primary);
+            color: #fff;
+            padding: 12px 8px;
+            text-align: left;
+            text-transform: uppercase;
+        }
+
+        /* Friend Columns */
+        th.friend-col {
+            width: 15%;
+            text-align: center;
+            background-color: var(--accent);
+        }
+
+        td {
+            border: 1px solid #bdc3c7;
+            padding: 10px 8px;
+            vertical-align: middle;
+        }
+
+        /* Input Box imitation */
+        .score-box {
+            width: 40px;
+            height: 30px;
+            border: 1px solid #999;
+            margin: 0 auto;
+            background: #fff;
+            display: block;
+        }
+
+        .total-row td {
+            background-color: #ecf0f1;
+            font-weight: bold;
+            font-size: 1.1em;
+            color: var(--primary);
+            text-align: center;
+        }
+
+        .question-text {
+            font-weight: 500;
+        }
+
+        /* Page 3: Results */
+        .result-card {
+            border: 1px solid #ddd;
+            padding: 20px;
+            margin-bottom: 25px;
+            border-radius: 5px;
+            position: relative;
+            padding-left: 80px;
+        }
+
+        .result-icon {
+            position: absolute;
+            left: 20px;
+            top: 20px;
+            font-size: 2.5em;
+        }
+
+        .card-green { border-left: 6px solid var(--success); background: #f0fff4; }
+        .card-green .result-icon { color: var(--success); }
+        
+        .card-orange { border-left: 6px solid var(--warning); background: #fffaf0; }
+        .card-orange .result-icon { color: var(--warning); }
+        
+        .card-red { border-left: 6px solid var(--danger); background: #fff5f5; }
+        .card-red .result-icon { color: var(--danger); }
+
+        .score-range {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.2em;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        /* Page 4: Action Plan */
+        .step-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .step-item {
+            margin-bottom: 20px;
+            display: flex;
+        }
+
+        .step-num {
+            background: var(--primary);
+            color: #fff;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 50%;
+            margin-right: 15px;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .dua-box {
+            border: 2px dashed var(--accent);
+            padding: 20px;
+            text-align: center;
+            margin-top: 30px;
+            background: #f4faff;
+        }
+
+        .arabic {
+            font-size: 1.4em;
+            color: var(--primary);
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 50px;
+            border-top: 1px solid #ccc;
+            padding-top: 20px;
+            text-align: center;
+            color: #777;
+            font-size: 0.9em;
+        }
+
+        .social-links a {
+            color: var(--accent);
+            text-decoration: none;
+            margin: 0 5px;
+            font-weight: bold;
+        }
+
+        @media print {
+            body { background: none; padding: 0; margin: 0; }
+            .page { box-shadow: none; margin: 0; width: 100%; border: none; }
+            .score-box { border: 1px solid #333; } /* Darker border for print */
+            * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="page">
+        <div class="intro-container">
+            <h1 style="font-size: 3.5em;">THE FRIENDSHIP<br>FILTER</h1>
+            <div class="subtitle" style="font-size: 1.5em; color: var(--accent); font-weight: 600;">(Scorecard & Audit Tool)</div>
+            <p style="font-size: 1.2em; color: #555;">Is Your Circle Toxic or Divine?</p>
+
+            <div class="quote-box">
+                "আপনার ফিউচার কেমন হবে তা জানতে জ্যোতিষী হওয়ার দরকার নেই, শুধু আপনার কাছের ৫ জন বন্ধুর দিকে তাকান। এই টুলটি আপনাকে ইমোশন বাদ দিয়ে লজিক দিয়ে বুঝতে সাহায্য করবে—কে আপনার জন্য 'জান্নাত', আর কে 'জাহান্নাম'।"
+            </div>
+
+            <div style="margin-top: 50px; text-align: left;">
+                <strong>INSTRUCTIONS:</strong><br>
+                এই পিডিএফটি প্রিন্ট করুন অথবা মনে মনে পূরণ করুন। আপনার সবচেয়ে কাছের ৩ জন বন্ধুর নাম ভাবুন এবং পরবর্তী পেজের স্কোরকার্ডে তাদের যাচাই করুন।
+            </div>
+        </div>
+    </div>
+
+    <div class="page">
+        <h1>THE AUDIT SCORECARD</h1>
+        <p>আপনার ৩ জন বন্ধুর নাম লিখুন এবং প্রতিটি প্রশ্নের জন্য ১-৫ এর মধ্যে মার্কিং করুন।</p>
+        
+        <div class="rating-guide">
+            রেটিং সিস্টেম: ১ = একদমই না | ৫ = সব সময়
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 55%;">প্যারামিটার (যাচাই করার বিষয়)</th>
+                    <th class="friend-col">Friend A<br><span style="font-size:0.7em; font-weight:normal;">(Name:_______)</span></th>
+                    <th class="friend-col">Friend B<br><span style="font-size:0.7em; font-weight:normal;">(Name:_______)</span></th>
+                    <th class="friend-col">Friend C<br><span style="font-size:0.7em; font-weight:normal;">(Name:_______)</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="question-text">১. আযানের পর সে কি নামাজের কথা মনে করিয়ে দেয় বা উৎসাহ দেয়?</td>
+                    <td><span class="score-box"></span></td>
+                    <td><span class="score-box"></span></td>
+                    <td><span class="score-box"></span></td>
+                </tr>
+                <tr>
+                    <td class="question-text">২. তার সাথে আড্ডা দেওয়ার পর কি আপনার ঈমান বা মন ভালো থাকে (নাকি গিল্ট ফিল হয়)?</td>
+                    <td><span class="score-box"></span></td>
+                    <td><span class="score-box"></span></td>
+                    <td><span class="score-box"></span></td>
+                </tr>
+                <tr>
+                    <td class="question-text">৩. আপনার ক্যারিয়ার বা বড় স্বপ্ন নিয়ে কথা বললে সে কি সাপোর্ট দেয় (নাকি হাসাহাসি করে)?</td>
+                    <td><span class="score-box"></span></td>
+                    <td><span class="score-box"></span></td>
+                    <td><span class="score-box"></span></td>
+                </tr>
+                <tr>
+                    <td class="question-text">৪. সে কি গীবত বা পরচর্চা থেকে দূরে থাকে এবং আপনাকেও দূরে রাখে?</td>
+                    <td><span class="score-box"></span></td>
+                    <td><span class="score-box"></span></td>
+                    <td><span class="score-box"></span></td>
+                </tr>
+                <tr>
+                    <td class="question-text">৫. আপনার কোনো ভুল দেখলে সে কি গোপনে শুধরে দেয় (নাকি সবার সামনে অপমান করে)?</td>
+                    <td><span class="score-box"></span></td>
+                    <td><span class="score-box"></span></td>
+                    <td><span class="score-box"></span></td>
+                </tr>
+                <tr>
+                    <td class="question-text">৬. তার লাইফস্টাইল বা অভ্যাস কি হালাল (স্মোকিং, ড্রাগস বা হারাম রিলেশন মুক্ত)?</td>
+                    <td><span class="score-box"></span></td>
+                    <td><span class="score-box"></span></td>
+                    <td><span class="score-box"></span></td>
+                </tr>
+                <tr>
+                    <td class="question-text">৭. বিপদের সময় কি তাকে কোনো শর্ত ছাড়াই পাশে পাওয়া যায়?</td>
+                    <td><span class="score-box"></span></td>
+                    <td><span class="score-box"></span></td>
+                    <td><span class="score-box"></span></td>
+                </tr>
+                <tr>
+                    <td class="question-text">৮. তার সাথে মিশলে কি আপনার নতুন কিছু শেখা হয় (Intellectual Growth)?</td>
+                    <td><span class="score-box"></span></td>
+                    <td><span class="score-box"></span></td>
+                    <td><span class="score-box"></span></td>
+                </tr>
+                <tr>
+                    <td class="question-text">৯. সে কি আপনার খুশিতে খুশি হয় (নাকি জেলাস ফিল করে)?</td>
+                    <td><span class="score-box"></span></td>
+                    <td><span class="score-box"></span></td>
+                    <td><span class="score-box"></span></td>
+                </tr>
+                <tr>
+                    <td class="question-text">১০. সে কি নিজের ভুল স্বীকার করতে পারে এবং 'সরি' বলতে পারে?</td>
+                    <td><span class="score-box"></span></td>
+                    <td><span class="score-box"></span></td>
+                    <td><span class="score-box"></span></td>
+                </tr>
+                <tr class="total-row">
+                    <td style="text-align: right; padding-right: 20px;">মোট স্কোর (৫০ এর মধ্যে):</td>
+                    <td>___ / 50</td>
+                    <td>___ / 50</td>
+                    <td>___ / 50</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="page">
+        <h1>THE REALITY CHECK</h1>
+        <p>আপনার বন্ধুদের স্কোর মিলিয়ে দেখুন তারা কোন জোনে আছে।</p>
+
+        <div class="result-card card-green">
+            <span class="result-icon">🌿</span>
+            <span class="score-range" style="color: var(--success);">SCORE: 45 - 50</span>
+            <h3 style="margin: 5px 0;">THE JANNAH SQUAD (আল্লাহর রহমত)</h3>
+            <p>মা-শা-আল্লাহ! এই বন্ধু আল্লাহর বিশেষ রহমত। সে আপনাকে জান্নাতের পথে নিয়ে যাবে। তাকে কোনোভাবেই হারাবেন না। তার জন্য বেশি বেশি দুয়া করুন।</p>
+        </div>
+
+        <div class="result-card card-orange">
+            <span class="result-icon">⚖️</span>
+            <span class="score-range" style="color: var(--warning);">SCORE: 30 - 44</span>
+            <h3 style="margin: 5px 0;">THE AVERAGE ZONE (সতর্কতা দরকার)</h3>
+            <p>সে ভালো মানুষ, কিন্তু তার কিছু বিষয়ে ইমপ্রুভমেন্ট দরকার। তাকে ভালো পথে আনার বা শুধরানোর চেষ্টা করুন। কিন্তু খেয়াল রাখবেন, সে যেন আপনাকে তার রঙে রাঙিয়ে না ফেলে।</p>
+        </div>
+
+        <div class="result-card card-red">
+            <span class="result-icon">⚠️</span>
+            <span class="score-range" style="color: var(--danger);">SCORE: 0 - 29</span>
+            <h3 style="margin: 5px 0;">THE DANGER ZONE (টক্সিক সার্কেল)</h3>
+            <p>সাবধান! এই সম্পর্ক আপনাকে দুনিয়া ও আখেরাতে ডোবাবে। সে হয়তো আপনাকে ব্যবহার করছে অথবা খারাপ পথে টানছে। ইমোশন বাদ দিয়ে এখনই দূরত্ব বজায় রাখার সিদ্ধান্ত নিন।</p>
+        </div>
+
+        <div style="margin-top: 50px; padding: 20px; background: #eee; border-radius: 5px;">
+            <strong>NOTE:</strong> মানুষের পরিবর্তন হয়। আজ যে ডেঞ্জার জোনে আছে, সে কাল ভালো হতে পারে। কিন্তু যতক্ষণ সে বদলাচ্ছে না, ততক্ষণ নিজের ঈমান বাঁচাতে দূরত্ব বজায় রাখা ফরজ।
+        </div>
+    </div>
+
+    <div class="page">
+        <h1>ACTION PLAN</h1>
+        <h2>কিভাবে দূরত্ব বাড়াবেন? (Slow Fade Technique)</h2>
+        <p>খারাপ বন্ধুদের সাথে হুট করে ঝগড়া করে সম্পর্ক শেষ করা বুদ্ধিমানের কাজ নয়। এর চেয়ে 'Slow Fade' মেথড ব্যবহার করুন।</p>
+
+        <ul class="step-list">
+            <li class="step-item">
+                <div class="step-num">1</div>
+                <div>
+                    <strong>Call/Text কমিয়ে দিন:</strong><br>
+                    আগে যদি দিনে ৫ বার কথা হতো, এখন ১ বার করুন। রিপ্লাই দিতে দেরি করুন। বলুন আপনি কাজে ব্যস্ত।
+                </div>
+            </li>
+            <li class="step-item">
+                <div class="step-num">2</div>
+                <div>
+                    <strong>Available হওয়া বন্ধ করুন:</strong><br>
+                    "চলো আড্ডা দেই" বললেই রাজি হবেন না। "সরি দোস্ত, আজ ফ্যামিলি কাজ আছে" বা "ডেডলাইন আছে" বলে এড়িয়ে যান।
+                </div>
+            </li>
+            <li class="step-item">
+                <div class="step-num">3</div>
+                <div>
+                    <strong>গোপন কথা শেয়ার বন্ধ করুন:</strong><br>
+                    আপনার দুর্বলতা বা স্বপ্নের কথা তাদের বলবেন না। সম্পর্কটা কেবল "সালাম-বিনিময়" এর পর্যায়ে নিয়ে আসুন।
+                </div>
+            </li>
+            <li class="step-item">
+                <div class="step-num">4</div>
+                <div>
+                    <strong>নতুন সার্কেল তৈরি করুন:</strong><br>
+                    মসজিদে বা হালাল কোনো কোর্সে গিয়ে নতুন ভালো মানুষের সাথে পরিচিত হোন। শূন্যস্থান পূরণ না হলে পুরোনো বন্ধুরা আবার ফিরে আসবে।
+                </div>
+            </li>
+        </ul>
+
+        <div class="dua-box">
+            <h3>ভালো বন্ধু পাওয়ার দুয়া</h3>
+            <span class="arabic">رَبِّ هَبْ لِي حُكْمًا وَأَلْحِقْنِي بِالصَّالِحِينَ</span>
+            <p><strong>উচ্চারণ:</strong> রব্বি হাবলি হুকমাওঁ ওয়া আলহিকনি বিস-সালিহীন।<br>
+            <strong>অর্থ:</strong> "হে আমার রব! আমাকে প্রজ্ঞা দান করুন এবং আমাকে সৎকর্মশীলদের অন্তর্ভুক্ত করুন।" (সূরা আশ-শুআরা: ৮৩)</p>
+        </div>
+
+        <div class="footer">
+            <div style="font-weight: bold; color: var(--primary); font-size: 1.2em;">ইহতিশামুল হক নাঈম</div>
+            <div>AI Engineer & Islamic Scholar</div>
+            <div class="social-links" style="margin-top: 10px;">
+                <a href="https://www.facebook.com/naeemazhar2" target="_blank">Facebook</a> • 
+                <a href="https://www.youtube.com/@IHTISHAMUL" target="_blank">YouTube</a>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
